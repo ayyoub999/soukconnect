@@ -7,7 +7,7 @@ Projet fil rouge du module M114 · Développement web et génie logiciel (INNIA,
 
 | Nom | Compte GitHub |
 |---|---|
-| Ayyoub ELIDRISSI | @your-username |
+| Ayyoub ELIDRISSI | @ayyoub999 |
 
 ## Installer le projet
 
