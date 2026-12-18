@@ -213,3 +213,14 @@ class ProduitSurMesure(Produit):
 
     def delai_livraison_jours(self) -> int:
         return self._delai_fabrication_jours + DELAI_EXPEDITION_JOURS
+
+
+class ProduitNumerique(Produit):
+    """Atelier en ligne, patron PDF… : rien à expédier."""
+
+    @property
+    def poids_kg(self) -> Decimal:
+        return Decimal("0")
+
+    def delai_livraison_jours(self) -> int:
+        return 0
