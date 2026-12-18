@@ -171,3 +171,45 @@ class ProduitEnStock(Produit):
             f"ProduitEnStock(sku={self.sku!r}, nom={self.nom!r}, "
             f"prix=Decimal('{self.prix}'), stock={self._stock})"
         )
+
+
+class ProduitSurMesure(Produit):
+    """Fabriqué à la commande : toujours disponible, pas de stock."""
+
+    def __init__(
+        self,
+        sku: str,
+        nom: str,
+        prix: Decimal,
+        delai_fabrication_jours: int,
+        poids_kg: Decimal,
+        cooperative: Cooperative | None = None,
+    ):
+        # 1. Validation des attributs communs
+        super().__init__(sku, nom, prix, cooperative)
+
+        # 2. Vérifier le délai de fabrication
+        if (
+            isinstance(delai_fabrication_jours, bool)
+            or not isinstance(delai_fabrication_jours, int)
+            or delai_fabrication_jours < 1
+        ):
+            raise ValueError("Le délai de fabrication doit être un entier positif")
+
+        # 3. Vérifier le poids
+        if not isinstance(poids_kg, Decimal):
+            raise TypeError("Le poids doit être un Decimal")
+
+        if poids_kg <= 0:
+            raise ValueError("Le poids doit être strictement positif")
+
+        # 4. Stocker les attributs privés
+        self._delai_fabrication_jours = delai_fabrication_jours
+        self._poids_kg = poids_kg
+
+    @property
+    def poids_kg(self) -> Decimal:
+        return self._poids_kg
+
+    def delai_livraison_jours(self) -> int:
+        return self._delai_fabrication_jours + DELAI_EXPEDITION_JOURS
