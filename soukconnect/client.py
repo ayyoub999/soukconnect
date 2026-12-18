@@ -1,4 +1,3 @@
-
 """Le client de la plateforme."""
 
 import re
