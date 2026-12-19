@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from decimal import Decimal
@@ -123,3 +124,21 @@ class PaiementLivraison(MoyenPaiement):
         if montant > self.PLAFOND:
             raise PaiementRefuse(f"Paiement à la livraison limité à {formater_prix(self.PLAFOND)}")
         return RecuPaiement(self.libelle, montant, "À encaisser par le livreur", encaisse=False)
+
+
+class PaiementMobile(MoyenPaiement):
+    """Ajouté en fin de TP3 : une classe de plus, aucune modification de Commande."""
+
+    libelle = "Paiement mobile"
+    _references = itertools.count(1)
+
+    def __init__(self, telephone: str):
+        numero = telephone.replace(" ", "")
+        if not re.fullmatch(r"0[67][0-9]{8}", numero):
+            raise ValueError("Numéro de mobile marocain attendu : 06… ou 07…")
+        self._telephone = numero
+
+    def payer(self, montant: Decimal) -> RecuPaiement:
+        self._verifier_montant(montant)
+        reference = f"MOB-{next(PaiementMobile._references):06d}"
+        return RecuPaiement(self.libelle, montant, reference, encaisse=True)
