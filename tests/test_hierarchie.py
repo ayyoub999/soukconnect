@@ -2,7 +2,10 @@ from decimal import Decimal
 
 import pytest
 
+from soukconnect.client import Client
+from soukconnect.commande import Commande
 from soukconnect.cooperative import Cooperative
+from soukconnect.panier import Panier
 from soukconnect.produit import Produit, ProduitEnStock, ProduitNumerique, ProduitSurMesure
 
 ZARBIA = Cooperative("Coopérative Zarbia", "Azilal")
@@ -20,6 +23,10 @@ def tapis_sur_mesure() -> ProduitSurMesure:
 
 def atelier_en_ligne() -> ProduitNumerique:
     return ProduitNumerique("ATL-01", "Atelier en ligne : initiation au tissage", Decimal("150"))
+
+
+def tous_les_produits() -> list[Produit]:
+    return [tajine(), tapis_sur_mesure(), atelier_en_ligne()]
 
 
 def test_produit_est_abstrait():
@@ -50,3 +57,26 @@ def test_valeur_stock_polymorphe():
     for produit in produits:
         cooperative.publier(produit)
     assert cooperative.valeur_stock() == Decimal("1100")  # seul le tajine est en stock
+
+
+@pytest.mark.parametrize("produit", tous_les_produits(), ids=lambda p: type(p).__name__)
+def test_substitution_de_liskov(produit):
+    """Tout produit, quelle que soit sa classe, se commande sans surprise."""
+    panier = Panier(Client("Youssef", "youssef@example.ma", "Casablanca"))
+    panier.ajouter(produit, 1)
+    commande = Commande.depuis_panier(panier)
+    assert commande.frais_livraison() >= 0
+    assert commande.delai_livraison_jours() >= 0
+
+
+def test_une_commande_uniquement_numerique_ne_paie_pas_de_livraison():
+    panier = Panier(Client("Youssef", "youssef@example.ma", "Casablanca"))
+    panier.ajouter(atelier_en_ligne(), 1)
+    assert Commande.depuis_panier(panier).frais_livraison() == 0
+
+
+def test_le_delai_d_une_commande_est_celui_du_produit_le_plus_long():
+    panier = Panier(Client("Youssef", "youssef@example.ma", "Casablanca"))
+    panier.ajouter(tajine(), 1)
+    panier.ajouter(tapis_sur_mesure(), 1)
+    assert Commande.depuis_panier(panier).delai_livraison_jours() == 24
