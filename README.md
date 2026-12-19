@@ -41,7 +41,7 @@ IA.md          journal d'utilisation de l'IA
 
 - [x] TP1 · Environnement et Git
 - [x] TP2 · Modèle objet
-- [x] TP3 · Héritage et interfaces (en cours)
+- [x] TP3 · Héritage et interfaces
 - [ ] TP4 · Structures linéaires
 - [ ] TP5 · Arbres et complexité
 - [ ] TP6 · Tests et qualité
