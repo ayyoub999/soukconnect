@@ -39,3 +39,14 @@ def test_un_produit_numerique_ne_pese_rien():
     produit = atelier_en_ligne()
     assert produit.poids_kg == 0
     assert produit.delai_livraison_jours() == 0
+
+
+def test_valeur_stock_polymorphe():
+    cooperative = Cooperative("Coopérative Mixte", "Safi")
+    produits = [
+        ProduitEnStock("POT-12", "Tajine", Decimal("220"), 5, cooperative),
+        ProduitSurMesure("TAP-90", "Tapis", Decimal("2400"), 21, Decimal("6"), cooperative),
+    ]
+    for produit in produits:
+        cooperative.publier(produit)
+    assert cooperative.valeur_stock() == Decimal("1100")  # seul le tajine est en stock

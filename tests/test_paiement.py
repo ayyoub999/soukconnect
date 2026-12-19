@@ -1,0 +1,102 @@
+from decimal import Decimal
+
+import pytest
+
+from soukconnect.exceptions import PaiementRefuse
+from soukconnect.paiement import (
+    MoyenPaiement,
+    PaiementCarte,
+    PaiementLivraison,
+    PaiementVirement,
+    PasserelleSimulee,
+    numero_carte_valide,
+)
+
+CARTE_DE_TEST = "4111 1111 1111 1111"  # numéro de test classique, valide selon Luhn
+
+
+@pytest.mark.parametrize(
+    "numero, attendu",
+    [(CARTE_DE_TEST, True), ("4111 1111 1111 1112", False), ("1234", False), ("abcd", False)],
+)
+def test_algorithme_de_luhn(numero, attendu):
+    assert numero_carte_valide(numero) is attendu
+
+
+def test_une_carte_invalide_est_refusee_des_la_creation():
+    with pytest.raises(ValueError):
+        PaiementCarte("4111 1111 1111 1112", PasserelleSimulee())
+
+
+def test_la_carte_debite_la_passerelle_du_bon_montant():
+    passerelle = PasserelleSimulee()
+    recu = PaiementCarte(CARTE_DE_TEST, passerelle).payer(Decimal("184.90"))
+    assert passerelle.operations == [("tok-1111", Decimal("184.90"))]
+    assert recu.encaisse
+
+
+def test_le_numero_complet_n_est_jamais_conserve():
+    carte = PaiementCarte(CARTE_DE_TEST, PasserelleSimulee())
+    assert "4111 1111 1111" not in repr(carte)
+    assert "1111111111111111" not in str(vars(carte))
+
+
+def test_paiement_a_la_livraison_plafonne():
+    with pytest.raises(PaiementRefuse):
+        PaiementLivraison().payer(Decimal("3000.01"))
+
+
+def test_un_virement_reste_a_encaisser():
+    assert not PaiementVirement().payer(Decimal("500")).encaisse
+
+
+def test_luhn_refuse_les_caracteres_non_ascii_sans_planter():
+    assert numero_carte_valide("4111 1111 1111 111²") is False
+
+
+def test_un_virement_a_une_reference_unique():
+    virement = PaiementVirement()
+    premier, second = virement.payer(Decimal("100")), virement.payer(Decimal("100"))
+    assert premier.reference.startswith("VIR-")
+    assert premier.reference != second.reference
+    assert premier.moyen == "Virement bancaire"
+
+
+def test_paiement_a_la_livraison_accepte_pile_le_plafond():
+    recu = PaiementLivraison().payer(PaiementLivraison.PLAFOND)
+    assert not recu.encaisse  # l'argent est remis au livreur, pas encore encaissé
+    assert recu.montant == Decimal("3000")
+
+
+@pytest.mark.parametrize("moyen", [PaiementVirement(), PaiementLivraison()])
+@pytest.mark.parametrize("montant", [Decimal("0"), Decimal("-5")])
+def test_un_montant_nul_ou_negatif_est_refuse(moyen, montant):
+    with pytest.raises(ValueError):
+        moyen.payer(montant)
+
+
+def test_la_passerelle_peut_refuser_la_carte():
+    carte = PaiementCarte(CARTE_DE_TEST, PasserelleSimulee(plafond=Decimal("100")))
+    with pytest.raises(PaiementRefuse):
+        carte.payer(Decimal("100.01"))
+
+
+def test_polymorphisme_tous_les_moyens_rendent_un_recu():
+    moyens: list[MoyenPaiement] = [
+        PaiementCarte(CARTE_DE_TEST, PasserelleSimulee()),
+        PaiementVirement(),
+        PaiementLivraison(),
+    ]
+    recus = [moyen.payer(Decimal("250")) for moyen in moyens]
+    assert [r.encaisse for r in recus] == [True, False, False]
+    assert [r.moyen for r in recus] == [m.libelle for m in moyens]
+
+
+def test_moyen_de_paiement_est_abstrait():
+    with pytest.raises(TypeError):
+        MoyenPaiement()
+
+
+def test_la_livraison_laisse_la_reference_au_livreur():
+    recu = PaiementLivraison().payer(Decimal("100"))
+    assert recu.reference == "À encaisser par le livreur"
