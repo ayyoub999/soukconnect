@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 
+from soukconnect.actions_panier import AjouterArticle, ChangerQuantite, Historique, RetirerArticle
 from soukconnect.client import Client
 from soukconnect.commande import Commande
 from soukconnect.file_commandes import FileChainee, FileCommandes, FileVide
@@ -140,3 +141,52 @@ def test_position_dans_la_file():
 def test_position_d_une_commande_absente():
     with pytest.raises(KeyError):
         FileCommandes().position("SC-9999")
+
+
+# --- Historique (Command + pile d'annulation) ----------------------------------------
+
+
+def huile() -> ProduitEnStock:
+    return ProduitEnStock("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), 20)
+
+
+def test_annuler_le_dernier_ajout():
+    panier, produit, historique = Panier(YOUSSEF), huile(), Historique()
+    historique.executer(AjouterArticle(panier, produit, 2))
+    historique.executer(AjouterArticle(panier, produit, 3))
+    assert panier.quantite_de(produit) == 5
+    historique.annuler()
+    assert panier.quantite_de(produit) == 2
+
+
+def test_annuler_un_retrait_remet_la_bonne_quantite():
+    panier, produit, historique = Panier(YOUSSEF), huile(), Historique()
+    historique.executer(AjouterArticle(panier, produit, 4))
+    historique.executer(RetirerArticle(panier, produit))
+    assert panier.est_vide()
+    historique.annuler()
+    assert panier.quantite_de(produit) == 4
+
+
+def test_annuler_puis_retablir_un_changement_de_quantite():
+    panier, produit, historique = Panier(YOUSSEF), huile(), Historique()
+    historique.executer(AjouterArticle(panier, produit, 1))
+    historique.executer(ChangerQuantite(panier, produit, 6))
+    assert historique.annuler() == "Quantité de Huile d'argan 250 ml passée à 6"
+    assert panier.quantite_de(produit) == 1
+    historique.retablir()
+    assert panier.quantite_de(produit) == 6
+
+
+def test_annuler_sans_historique_ne_fait_rien():
+    historique = Historique()
+    assert historique.annuler() is None
+    assert not historique.peut_annuler()
+
+
+def test_une_nouvelle_action_efface_les_actions_retablissables():
+    panier, produit, historique = Panier(YOUSSEF), huile(), Historique()
+    historique.executer(AjouterArticle(panier, produit, 1))
+    historique.annuler()
+    historique.executer(AjouterArticle(panier, produit, 2))
+    assert not historique.peut_retablir()
