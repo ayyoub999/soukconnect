@@ -5,19 +5,19 @@ import pytest
 from soukconnect.client import Client
 from soukconnect.exceptions import QuantiteInvalide, StockInsuffisant
 from soukconnect.panier import Panier
-from soukconnect.produit import Produit
+from soukconnect.produit import ProduitEnStock
 
 
 def nouveau_panier() -> Panier:
     return Panier(Client("Youssef Alaoui", "youssef@example.ma", "Casablanca"))
 
 
-def huile(stock: int = 10) -> Produit:
-    return Produit("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
+def huile(stock: int = 10) -> ProduitEnStock:
+    return ProduitEnStock("ARG-250", "Huile d'argan 250 ml", Decimal("149.90"), stock)
 
 
-def tajine(stock: int = 5) -> Produit:
-    return Produit("POT-12", "Tajine de Safi", Decimal("220.00"), stock)
+def tajine(stock: int = 5) -> ProduitEnStock:
+    return ProduitEnStock("POT-12", "Tajine de Safi", Decimal("220.00"), stock)
 
 
 def test_un_panier_neuf_est_vide():
@@ -88,3 +88,19 @@ def test_sous_total_de_plusieurs_lignes():
     panier.ajouter(huile(), 2)  # 299,80
     panier.ajouter(tajine(), 1)  # 220,00
     assert panier.sous_total() == Decimal("519.80")
+
+
+@pytest.mark.parametrize("quantite", [0, -1, "x", 1.5])
+def test_retirer_une_quantite_invalide_leve_quantite_invalide(quantite):
+    panier, produit = nouveau_panier(), huile()
+    panier.ajouter(produit, 3)
+    with pytest.raises(QuantiteInvalide):
+        panier.retirer(produit, quantite)
+    assert panier.quantite_de(produit) == 3  # le panier n'a pas bougé
+
+
+def test_retirer_plus_que_la_quantite_vide_la_ligne():
+    panier, produit = nouveau_panier(), huile()
+    panier.ajouter(produit, 2)
+    panier.retirer(produit, 99)
+    assert panier.est_vide()

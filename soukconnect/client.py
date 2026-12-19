@@ -15,7 +15,7 @@ class Client:
             raise ValueError("Le nom ne peut pas être vide.")
 
         # 2. Vérifier le format de l'e-mail
-        if not MOTIF_EMAIL.match(email):
+        if not MOTIF_EMAIL.fullmatch(email):
             raise ValueError("Adresse e-mail invalide.")
 
         # 3. Stocker les valeurs dans des attributs privés
