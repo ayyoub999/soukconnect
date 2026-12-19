@@ -59,11 +59,12 @@ class Panier:
 
     def retirer(self, produit: Produit, quantite: int | None = None) -> None:
         """Retire une quantité, ou toute la ligne si quantite vaut None ; KeyError si absent."""
+        if quantite is not None:
+            verifier_quantite(quantite)  # d'abord : "x" ou 0 donnent QuantiteInvalide
         ligne = self._lignes[produit.sku]  # KeyError si le produit n'est pas dans le panier
         if quantite is None or quantite >= ligne.quantite:
             del self._lignes[produit.sku]
         else:
-            verifier_quantite(quantite)
             ligne.quantite -= quantite
 
     def changer_quantite(self, produit: Produit, quantite: int) -> None:

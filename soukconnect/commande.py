@@ -8,7 +8,7 @@ from decimal import Decimal
 from enum import Enum
 
 from soukconnect.client import Client
-from soukconnect.exceptions import PanierVide, StockInsuffisant, TransitionInterdite
+from soukconnect.exceptions import PanierVide, TransitionInterdite
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit
 
@@ -70,7 +70,7 @@ class Commande:
             for ligne in panier.lignes:
                 ligne.produit.reserver(ligne.quantite)
                 reservees.append((ligne.produit, ligne.quantite))
-        except StockInsuffisant:
+        except Exception:  # quelle que soit l'erreur, on rend le stock avant de la relancer
             for produit, quantite in reservees:  # on défait ce qui a été réservé
                 produit.liberer(quantite)
             raise

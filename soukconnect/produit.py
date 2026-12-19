@@ -128,6 +128,8 @@ class ProduitEnStock(Produit):
         super().__init__(sku, nom, prix, cooperative)
         if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:
             raise ValueError("Le stock initial doit être un entier positif ou nul")
+        if not isinstance(poids_kg, Decimal):
+            raise TypeError("Le poids doit être un Decimal")
         if poids_kg <= 0:
             raise ValueError("Un produit physique a un poids strictement positif")
         self._stock = stock

@@ -108,3 +108,15 @@ def test_annuler_remet_le_stock():
     commande.annuler()
     assert produit.stock == 10
     assert commande.statut is StatutCommande.ANNULEE
+
+
+def test_une_commande_echouee_ne_touche_ni_au_stock_ni_au_panier():
+    disponible, epuise = huile(stock=5), tapis(stock=5)
+    panier = Panier(YOUSSEF)
+    panier.ajouter(disponible, 3)
+    panier.ajouter(epuise, 3)
+    epuise.reserver(5)  # un autre client achète tout le stock entre-temps
+    with pytest.raises(StockInsuffisant):
+        Commande.depuis_panier(panier)
+    assert disponible.stock == 5  # la première réservation a été défaite
+    assert len(panier.lignes) == 2  # le panier est intact

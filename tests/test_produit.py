@@ -77,3 +77,13 @@ def test_valeur_du_stock_de_la_cooperative():
     huile = creer_huile(stock=10)
     huile.cooperative.publier(huile)
     assert huile.cooperative.valeur_stock() == Decimal("1499.00")
+
+
+def test_un_poids_en_float_est_refuse():
+    with pytest.raises(TypeError):
+        ProduitEnStock("ARG-250", "Huile", Decimal("10"), poids_kg=1.5)
+
+
+def test_un_poids_nul_est_refuse():
+    with pytest.raises(ValueError):
+        ProduitEnStock("ARG-250", "Huile", Decimal("10"), poids_kg=Decimal("0"))
