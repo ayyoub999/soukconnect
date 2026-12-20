@@ -1,8 +1,11 @@
+
 """Politiques de remise : le pattern Strategy."""
 
+from datetime import date
 from decimal import Decimal
 from typing import Protocol
 
+from soukconnect.code_promo import CodePromo
 from soukconnect.outils import arrondir
 
 
@@ -29,3 +32,14 @@ class RemisePro:
 
     def appliquer(self, montant: Decimal) -> Decimal:
         return arrondir(montant * (1 - self.TAUX))
+
+
+class RemiseCodePromo:
+    def __init__(self, code: CodePromo, aujourd_hui: date):
+        self.code = code
+        self.aujourd_hui = aujourd_hui
+
+    def appliquer(self, montant: Decimal) -> Decimal:
+        reduction = self.code.remise(montant, self.aujourd_hui)
+        return montant - reduction
+

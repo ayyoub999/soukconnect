@@ -39,6 +39,4 @@ class PaiementRefuse(ErreurSoukConnect):
 class CodePromoInvalide(ErreurSoukConnect):
     pass
 
-class CodePromoInvalide(ErreurSoukConnect):
-    pass
 
