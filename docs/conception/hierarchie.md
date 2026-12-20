@@ -45,3 +45,4 @@ classDiagram
 - Liskov : un `ProduitNumerique` pèse 0 kg au lieu de lever une erreur ; le calcul des frais de livraison fonctionne pour tous les produits sans `isinstance`.
 - `Commande.payer(moyen)` ne connaît que `MoyenPaiement` : ajouter `PaiementMobile` n'a demandé aucune modification de `Commande` (ouvert/fermé).
 - `PaiementCarte` reçoit sa passerelle en paramètre (inversion des dépendances) : on la remplace par `PasserelleSimulee` dans les tests.
+

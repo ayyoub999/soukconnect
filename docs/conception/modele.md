@@ -8,6 +8,7 @@ classDiagram
         +publier(produit)
         +valeur_stock() Decimal
     }
+    
     class Produit {
         <<abstract>>
         -sku: str
@@ -48,7 +49,7 @@ classDiagram
         -numero: str
         -statut: StatutCommande
         +depuis_panier(panier)$ Commande
-        +payer()
+        +payer(moyen) RecuPaiement
         +expedier()
         +livrer()
         +annuler()

@@ -47,3 +47,4 @@ Un `deque` est une chaîne de blocs de 64 éléments : `popleft` avance un indic
 - Le facteur de la recherche linéaire est seulement ×4,7 entre 1 000 et 10 000 : à 0,1 ms, le temps fixe domine. Je compare donc 1 000 à 100 000.
 - Les valeurs de l'index ne diffèrent que par le bruit du chronomètre ; ce qui compte, c'est qu'elles restent plates.
 - Chaque mesure est la médiane de 5 séries, et j'ai relancé le script plusieurs fois pour confirmer la tendance.
+
