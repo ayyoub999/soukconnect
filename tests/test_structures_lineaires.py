@@ -3,8 +3,10 @@ from decimal import Decimal
 import pytest
 
 from soukconnect.actions_panier import AjouterArticle, ChangerQuantite, Historique, RetirerArticle
+from soukconnect.catalogue import Catalogue, ProduitIntrouvable
 from soukconnect.client import Client
 from soukconnect.commande import Commande
+from soukconnect.cooperative import Cooperative
 from soukconnect.file_commandes import FileChainee, FileCommandes, FileVide
 from soukconnect.paiement import PaiementLivraison
 from soukconnect.panier import Panier
@@ -190,3 +192,39 @@ def test_une_nouvelle_action_efface_les_actions_retablissables():
     historique.annuler()
     historique.executer(AjouterArticle(panier, produit, 2))
     assert not historique.peut_retablir()
+
+
+# --- Catalogue indexé ------------------------------------------------------------------
+
+
+def test_trouver_par_reference():
+    catalogue = Catalogue()
+    produit = huile()
+    catalogue.ajouter(produit)
+    assert catalogue.trouver("ARG-250") is produit
+    assert "ARG-250" in catalogue
+    assert catalogue.rechercher_lineaire("ARG-250") is produit
+
+
+def test_reference_inconnue():
+    with pytest.raises(ProduitIntrouvable):
+        Catalogue().trouver("XXX-000")
+
+
+def test_un_sku_ne_peut_pas_etre_ajoute_deux_fois():
+    catalogue = Catalogue()
+    catalogue.ajouter(huile())
+    with pytest.raises(ValueError):
+        catalogue.ajouter(huile())
+
+
+def test_index_par_cooperative():
+    mogador = Cooperative("Coopérative Argan Mogador", "Essaouira")
+    catalogue = Catalogue()
+    catalogue.ajouter(ProduitEnStock("ARG-250", "Huile", Decimal("149.90"), 5, mogador))
+    catalogue.ajouter(ProduitEnStock("ARG-310", "Amlou", Decimal("89"), 5, mogador))
+    catalogue.ajouter(ProduitEnStock("POT-12", "Tajine", Decimal("220"), 5))
+    assert [p.sku for p in catalogue.par_cooperative(mogador.nom)] == ["ARG-250", "ARG-310"]
+    catalogue.retirer("ARG-250")
+    assert len(catalogue) == 2
+    assert [p.sku for p in catalogue.par_cooperative(mogador.nom)] == ["ARG-310"]
