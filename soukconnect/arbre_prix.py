@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from decimal import Decimal
 
 from soukconnect.produit import Produit
@@ -117,10 +118,10 @@ class ArbrePrix:
             return 0
 
         hauteur = 0
-        file = [(self._racine, 1)]
+        file = deque([(self._racine, 1)])
 
         while file:
-            noeud, niveau = file.pop(0)
+            noeud, niveau = file.popleft()
 
             hauteur = max(hauteur, niveau)
 
