@@ -71,7 +71,6 @@ classDiagram
     }
     class PaiementMobile
 
-
     class PasserelleBancaire {
         <<interface>>
         +debiter(jeton, montant) str
