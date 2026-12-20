@@ -12,7 +12,7 @@ Projet fil rouge du module M114 · Développement web et génie logiciel (INNIA,
 ## Installer le projet
 
 ```bash
-git clone https://github.com/<ayyoub999>/soukconnect.git
+git clone https://github.com/ayyoub999/soukconnect.git
 cd soukconnect
 python -m venv .venv
 # Windows (PowerShell) : .venv\Scripts\Activate.ps1
