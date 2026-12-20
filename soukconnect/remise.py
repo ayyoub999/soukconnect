@@ -1,4 +1,3 @@
-
 """Politiques de remise : le pattern Strategy."""
 
 from datetime import date
@@ -42,4 +41,3 @@ class RemiseCodePromo:
     def appliquer(self, montant: Decimal) -> Decimal:
         reduction = self.code.remise(montant, self.aujourd_hui)
         return montant - reduction
-

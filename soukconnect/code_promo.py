@@ -1,12 +1,11 @@
-
 """Gestion des codes promotionnels."""
 
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from soukconnect.outils import arrondir
 from soukconnect.exceptions import CodePromoInvalide
+from soukconnect.outils import arrondir
 
 
 @dataclass(frozen=True)
@@ -36,4 +35,3 @@ class CodePromo:
             raise CodePromoInvalide("Le montant minimum n'est pas atteint.")
 
         return arrondir(sous_total * Decimal(self.pourcentage) / Decimal("100"))
-
