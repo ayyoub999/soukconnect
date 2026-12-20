@@ -1,5 +1,7 @@
 """Gestion des codes promotionnels."""
 
+import re
+
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -24,7 +26,7 @@ class CodePromo:
         if not 4 <= len(self.code) <= 20:
             raise ValueError("Le code doit contenir entre 4 et 20 caractères.")
 
-        if not self.code.isalnum():
+        if not re.fullmatch(r"[A-Z0-9]+", self.code):
             raise ValueError("Le code doit contenir uniquement des lettres et des chiffres.")
 
     def remise(self, sous_total: Decimal, aujourd_hui: date) -> Decimal:

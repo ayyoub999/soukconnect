@@ -73,3 +73,10 @@ def test_la_commande_accepte_un_code_promo_comme_politique_de_remise(youssef, hu
     commande = Commande.depuis_panier(panier, remise=remise)
 
     assert commande.sous_total() == Decimal("269.82")
+
+@pytest.mark.parametrize("code", ["ÉTÉ2026", "PROMO²", "٤٥٦٧"])
+def test_un_code_n_accepte_que_a_z_et_0_9(code):
+    with pytest.raises(ValueError):
+        CodePromo(code, 10)
+        
+        
