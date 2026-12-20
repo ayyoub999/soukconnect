@@ -8,6 +8,7 @@ classDiagram
         +publier(produit)
         +valeur_stock() Decimal
     }
+    
     class Produit {
         <<abstract>>
         -sku: str
@@ -48,7 +49,7 @@ classDiagram
         -numero: str
         -statut: StatutCommande
         +depuis_panier(panier)$ Commande
-        +payer()
+        +payer(moyen) RecuPaiement
         +expedier()
         +livrer()
         +annuler()
@@ -68,6 +69,8 @@ classDiagram
     class PaiementLivraison {
         +PLAFOND: Decimal
     }
+    class PaiementMobile
+
     class PasserelleBancaire {
         <<interface>>
         +debiter(jeton, montant) str
@@ -91,6 +94,7 @@ classDiagram
     MoyenPaiement <|-- PaiementCarte
     MoyenPaiement <|-- PaiementVirement
     MoyenPaiement <|-- PaiementLivraison
+    MoyenPaiement <|-- PaiementMobile
     PaiementCarte --> PasserelleBancaire
     PasserelleBancaire <|.. PasserelleSimulee
     MoyenPaiement ..> RecuPaiement : produit
