@@ -74,6 +74,10 @@ class Commande:
         """Réserve le stock de chaque ligne (tout ou rien), crée la commande, vide le panier."""
         if panier.est_vide():
             raise PanierVide("Le panier est vide")
+            if remise is not None:
+                remise.appliquer(
+                    panier.sous_total()
+                )  # lève avant toute réservation si le code est invalide
         reservees: list[tuple[Produit, int]] = []
         try:
             for ligne in panier.lignes:

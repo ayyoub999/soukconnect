@@ -74,9 +74,20 @@ def test_la_commande_accepte_un_code_promo_comme_politique_de_remise(youssef, hu
 
     assert commande.sous_total() == Decimal("269.82")
 
+
 @pytest.mark.parametrize("code", ["ÉTÉ2026", "PROMO²", "٤٥٦٧"])
 def test_un_code_n_accepte_que_a_z_et_0_9(code):
     with pytest.raises(ValueError):
         CodePromo(code, 10)
-        
-        
+
+
+def test_un_code_expire_est_refuse_avant_de_reserver_le_stock(youssef, huile):
+    panier = Panier(youssef)
+    panier.ajouter(huile, 2)
+    remise = RemiseCodePromo(CodePromo("RAMADAN15", 15, expire_le=date(2026, 3, 14)), AUJOURD_HUI)
+
+    with pytest.raises(CodePromoInvalide):
+        Commande.depuis_panier(panier, remise=remise)
+
+    assert huile.stock == 20
+    assert panier.quantite_de(huile) == 2
