@@ -75,9 +75,8 @@ class Commande:
         if panier.est_vide():
             raise PanierVide("Le panier est vide")
         if remise is not None:
-            remise.appliquer(
-                panier.sous_total()
-            )  # lève avant toute réservation si le code est invalide
+            # échoue avant toute réservation si le code est invalide
+            remise.appliquer(panier.sous_total())
         reservees: list[tuple[Produit, int]] = []
         try:
             for ligne in panier.lignes:

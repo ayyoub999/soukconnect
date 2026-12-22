@@ -1,7 +1,6 @@
 """Gestion des codes promotionnels."""
 
 import re
-
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
